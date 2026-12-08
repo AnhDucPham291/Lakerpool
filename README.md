@@ -24,7 +24,8 @@ How it works:
 
 ## Branding
 - The nav, footer, and app headers show the GVSU athletic "GV" logo (`public/brand/gvsu-gv.png`, placed by `src/components/BrandLockup.tsx`) next to the LAKERPOOL wordmark.
-- The GV logo is a GVSU trademark. GVSU's identity rules say its logos may be used only after University Marketing approves (see gvsu.edu/logos). The footer states that LakerPool is a student project, not an official GVSU service. To remove the logo, delete the `<img>` in `BrandLockup.tsx`.
+- The home page hero shows the same logo large, above LAKERPOOL (`.hero-brand` in `src/app/page.tsx`). High-resolution screens get `public/brand/gvsu-gv@2x.png`, a sharpened 2× enlargement of the same small file. If you get an official high-resolution logo file, replace both PNGs with it.
+- The GV logo is a GVSU trademark. GVSU's identity rules say its logos may be used only after University Marketing approves (see gvsu.edu/logos). The footer states that LakerPool is a student project, not an official GVSU service. To remove the logo, delete the `<img>` in `BrandLockup.tsx` and the `.hero-brand-tile` block in `src/app/page.tsx`.
 - The browser-tab icon is LakerPool's own sailboat (`src/app/icon.svg`), which is not a GVSU mark.
 
 ## Deploy to Vercel (no local server needed)

@@ -3,7 +3,7 @@ import TripPlanner from "@/components/TripPlanner";
 import SiteQrCode from "@/components/SiteQrCode";
 import BrandLockup from "@/components/BrandLockup";
 import RideMarketplace from "@/components/RideMarketplace";
-import { ArrowUpRight, ShieldCheck, Route, Wallet, Users, MapPin, Clock3, Sparkles } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, Route, Wallet } from "lucide-react";
 
 const features = [
   { icon: Route, title: "Smarter ride matching", text: "Find drivers heading in your direction with matching departure times." },
@@ -29,16 +29,13 @@ export default function Home() {
         <div className="hero-actions"><Link className="button button-primary" href="/rider">I need a ride <ArrowUpRight size={17}/></Link><Link className="text-link" href="/driver">I&apos;m a driver <span>↗</span></Link></div>
         <div className="hero-stats"><div><strong>01</strong><span>Search a route</span></div><div><strong>02</strong><span>Compare your options</span></div><div><strong>03</strong><span>Share the journey</span></div></div>
       </div>
-      <div className="hero-art" aria-label="Abstract route visualization">
+      <div className="hero-art">
         <div className="art-ring ring-a"></div><div className="art-ring ring-b"></div>
-        <div className="route-card">
-          <div className="route-top"><span className="live-dot"></span> ROUTE MATCH PREVIEW <span className="match">98% MATCH</span></div>
-          <div className="route-points"><div className="point-column"><span className="point start"></span><span className="route-line"></span><span className="point end"></span></div><div className="point-labels"><div><small>FROM</small><b>Allendale, MI</b></div><div><small>TO</small><b>Grand Rapids, MI</b></div></div></div>
-          <div className="route-bottom"><span><Clock3 size={14}/> 35 min</span><span><Users size={14}/> 2 seats open</span><strong>$8.50 <small>/ person</small></strong></div>
+        <div className="hero-brand">
+          {/* GVSU trademark: see "Branding" in README.md. */}
+          <div className="hero-brand-tile"><img src="/brand/gvsu-gv.png" srcSet="/brand/gvsu-gv@2x.png 2x" alt="GVSU" width={236} height={148} /></div>
+          <p className="hero-brand-name">LAKER<span>POOL</span></p>
         </div>
-        <div className="floating-tag tag-top"><Sparkles size={14}/> AI-assisted matching</div>
-        <div className="floating-tag tag-bottom"><ShieldCheck size={15}/> Student-first community</div>
-        <div className="big-pin"><MapPin size={38}/></div>
       </div>
       <div className="hero-foot"><span>DESIGNED FOR THE JOURNEY</span><span>LAKERPOOL / 2026</span></div>
     </section>
