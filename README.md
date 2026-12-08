@@ -13,11 +13,11 @@ A starter implementation grounded in `Prototype.docx`: search rides by origin/de
 ## Rider and driver apps
 LakerPool has two separate clients that share one profile per browser:
 
-- **Rider app (`/rider`)**: a student enters a pickup, a drop-off, a departure time, and how many people are riding. The app shows the route and fare first. The student then sends the request to drivers. After a driver accepts, the rider sees the driver's name, vehicle, license plate, and contact details, and the two can chat.
-- **Driver app (`/driver`)**: a student with vehicle details sees open requests. Before accepting, each request shows the pickup and drop-off, an optional route map, the fare, and the student's profile: name, GVSU email, verification status, completed trips, and member-since date. The rider's phone number appears only after the driver accepts. Under **My trips**, a driver can chat with the rider, mark the trip completed, or release it to other drivers. Releasing deletes the chat.
+- **Rider app (`/rider`)**: a student enters a pickup, a drop-off, a departure time, and how many people are riding. The app shows the route and a suggested fare first. The student then enters their offer, the price they are willing to pay for the whole trip, and sends the request to drivers. The offer starts at the suggested fare. After a driver accepts, the rider sees the driver's name, vehicle, license plate, and contact details, and the two can chat.
+- **Driver app (`/driver`)**: a student with vehicle details sees open requests. Before accepting, each request shows the pickup and drop-off, an optional route map, the student's offer next to the suggested fare, and the student's profile: name, GVSU email, verification status, completed trips, and member-since date. The rider's phone number appears only after the driver accepts. Under **My trips**, a driver can chat with the rider, mark the trip completed, or release it to other drivers. Releasing deletes the chat.
 
 How it works:
-- The fare is `$4.50 + $1.45 × miles`, split evenly among the riders (`src/lib/fare.ts`). The server recalculates the route and fare when a request is created, so the browser cannot set the price. No payment is collected.
+- The suggested fare is `$4.50 + $1.45 × miles` (`src/lib/fare.ts`). The rider can offer any total from 50% to 300% of it, and the riders in the group split that total evenly. A driver who accepts gets the offered price. When a request is created, the server recalculates the route and the suggested fare and rejects offers outside that range, so the browser cannot bypass the limits. To change the range, edit `MIN_OFFER_RATIO` and `MAX_OFFER_RATIO`. No payment is collected.
 - Only one driver can accept a request. The status update is conditional, so if two drivers accept at the same moment, one gets an error.
 - Both apps refresh automatically: trip lists every 8–10 seconds, chat every 4 seconds.
 - Accounts use a GVSU email and a password. Passwords are stored only as scrypt hashes (`src/lib/auth.ts`). Signing in sets an HttpOnly session cookie that lasts 30 days, and one account works on the home page, in the rider app, and in the driver app. If someone signs up with an email that already has an account, the form switches to sign-in.
@@ -45,7 +45,7 @@ How it works:
 | POST | `/api/auth/logout` | Sign out this browser |
 | POST | `/api/users` | Create an account (`name`, GVSU `email`, `password` of 8+ characters, optional `phone` and `driver` vehicle details) and sign in |
 | GET, PATCH | `/api/users/me` | Your profile (`{"user": null}` when signed out) / add a phone number or vehicle details to become a driver |
-| GET, POST | `/api/trips` | `?view=rider` your requests, `?view=open` open requests (drivers), `?view=driver` your accepted trips / create a ride request |
+| GET, POST | `/api/trips` | `?view=rider` your requests, `?view=open` open requests (drivers), `?view=driver` your accepted trips / create a ride request (`offer`: the rider's total price; defaults to the suggested fare) |
 | GET, PATCH | `/api/trips/:id` | Route for the map / `{"action": "accept" \| "release" \| "complete" \| "cancel"}` |
 | GET, POST | `/api/trips/:id/messages` | Chat between the rider and the accepted driver |
 | GET, POST | `/api/rides` | Search rides / publish a ride |

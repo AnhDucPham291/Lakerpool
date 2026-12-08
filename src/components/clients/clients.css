@@ -85,6 +85,30 @@
 .trip-fare{text-align:right}
 .trip-fare b{display:block;color:#3f5715;font:800 26px Manrope;letter-spacing:-.03em}
 .trip-fare small{color:#737c85;font-size:11px}
+.trip-fare .offer-compare{display:table;margin:7px 0 0 auto}
+
+/* The rider's price offer, and how it compares with the suggested fare */
+.offer-field{display:grid;gap:9px;padding:14px;background:#fbfcf9;border:1px solid #dfe8cc}
+.offer-label{display:flex;flex-direction:column;gap:3px}
+.offer-label b{color:#202a32;font:700 13px Manrope}
+.offer-label span{color:#737c85;font-size:11px;line-height:1.5}
+.offer-stepper{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px}
+.offer-stepper>button{display:grid;place-items:center;border:1px solid #dce3d3;background:white;color:#3f5715;cursor:pointer;transition:.15s}
+.offer-stepper>button:hover:not(:disabled){border-color:#9ab94c;background:#f3f7ea}
+.offer-stepper>button:focus-visible,.link-button:focus-visible{outline:2px solid #8cae36;outline-offset:2px}
+.offer-stepper>button:disabled{opacity:.4;cursor:not-allowed}
+.offer-amount{display:flex;align-items:center;gap:2px;padding:0 14px;border:1px solid #e0e5dc;background:white}
+.offer-amount:focus-within{outline:2px solid #c9f36a;border-color:#9ab94c}
+.offer-amount span{color:#3f5715;font:800 24px Manrope}
+.offer-amount input{width:100%;min-width:0;padding:9px 0;border:0;background:transparent;color:#2f4410;font:800 24px Manrope;letter-spacing:-.02em;outline:none;appearance:textfield;-moz-appearance:textfield}
+.offer-amount input::-webkit-inner-spin-button,.offer-amount input::-webkit-outer-spin-button{margin:0;-webkit-appearance:none}
+.offer-help{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:#5f6a73;font-size:11px;line-height:1.5}
+.offer-help.invalid{color:#9a3c2a;font-weight:600}
+.offer-compare{padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.4}
+.offer-compare.above{background:#e3f2c9;color:#3a580c}
+.offer-compare.below{background:#fff3d6;color:#7a5708}
+.offer-compare.even{background:#eef1ea;color:#59646c}
+.link-button{padding:0;border:0;background:none;color:#4a6419;font:700 11px 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer}
 .trip-route{display:grid;grid-template-columns:12px 1fr;gap:10px 12px;align-items:center}
 .trip-route>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .trip-route small{color:#8a939b;font-size:9px;font-weight:700;letter-spacing:.14em}
@@ -128,6 +152,7 @@
   .trip-map{min-height:300px}
   .trip-card-top{flex-direction:column}
   .trip-fare{text-align:left}
+  .trip-fare .offer-compare{margin-left:0}
   .app-section-head{flex-wrap:wrap}
   .trip-actions .app-button{flex:1 1 auto}
 }

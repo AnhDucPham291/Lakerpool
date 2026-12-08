@@ -24,8 +24,11 @@ export type Trip = {
   durationMinutes: number;
   departureAt: string;
   riders: number;
+  /** The rider's offer for the whole trip (the agreed price once a driver accepts). */
   totalFare: number;
   farePerRider: number;
+  /** The distance-based estimate; null for requests made before riders could offer a price. */
+  suggestedFare: number | null;
   notes: string | null;
   status: TripStatus;
   acceptedAt: string | null;
@@ -107,6 +110,17 @@ export function usePolling(callback: () => unknown, intervalMs: number, enabled 
 }
 
 export const money = (value: number) => `$${value.toFixed(2)}`;
+
+export type OfferTone = "above" | "below" | "even";
+
+/** How a rider's offer compares with the suggested fare, as a short label. */
+export function compareOffer(offer: number, suggested: number): { tone: OfferTone; text: string } {
+  const difference = Math.round((offer - suggested) * 100) / 100;
+  if (difference === 0) return { tone: "even", text: "Same as the suggested fare" };
+  return difference > 0
+    ? { tone: "above", text: `${money(difference)} above the suggested ${money(suggested)}` }
+    : { tone: "below", text: `${money(-difference)} below the suggested ${money(suggested)}` };
+}
 
 export const when = (iso: string) => new Date(iso).toLocaleString([], {
   weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"

@@ -16,7 +16,7 @@ export default function DriverApp() {
       <section className="app-intro">
         <div className="eyebrow dark">DRIVER APP</div>
         <h1 className="app-title">Drive students. <em>Share the cost.</em></h1>
-        <p>See ride requests from GVSU students. Each request shows the pickup and drop-off, the fare, and the student’s profile, so you can decide before you accept.</p>
+        <p>See ride requests from GVSU students. Each request shows the pickup and drop-off, the price the student offers next to the suggested fare, and the student’s profile, so you can decide before you accept.</p>
       </section>
       {loadError && <p className="app-error" role="alert">{loadError}</p>}
       {!ready ? <p className="app-loading">Loading…</p>
@@ -91,7 +91,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
       : list.length === 0 ? <p className="app-empty">{tab === "requests" ? "No open ride requests right now. This list updates automatically." : "You have not accepted any trips yet."}</p>
       : <div className="trip-list">{list.map((trip) => tab === "requests"
         ? <RequestCard key={trip.id} trip={trip} profile={profile} busy={busyId === trip.id}
-            onAccept={() => void act(trip, "accept", `Accept the trip from ${trip.origin} to ${trip.destination} on ${when(trip.departureAt)} for ${money(trip.totalFare)}?`)} />
+            onAccept={() => void act(trip, "accept", `Accept the trip from ${trip.origin} to ${trip.destination} on ${when(trip.departureAt)} for ${money(trip.totalFare)}${trip.suggestedFare !== null ? ", the price the rider offered" : ""}?`)} />
         : <MyTripCard key={trip.id} trip={trip} profile={profile} busy={busyId === trip.id}
             onAction={(action, question) => void act(trip, action, question)} />)}</div>}
   </section>;
@@ -110,7 +110,7 @@ function RequestCard({ trip, profile, busy, onAccept }: { trip: DriverTrip; prof
     {showRoute && <TripRouteMap trip={trip} />}
     <div className="trip-actions">
       <button type="button" className="app-button" onClick={() => setShowRoute((value) => !value)}>{showRoute ? "Hide route" : "Show route on map"}</button>
-      <button type="button" className="app-button primary" disabled={busy} onClick={onAccept}><Check size={15} aria-hidden="true" />{busy ? "Accepting…" : `Accept · ${money(trip.totalFare)}`}</button>
+      <button type="button" className="app-button primary" disabled={busy} onClick={onAccept}><Check size={15} aria-hidden="true" />{busy ? "Accepting…" : `${trip.suggestedFare !== null ? "Accept offer" : "Accept"} · ${money(trip.totalFare)}`}</button>
     </div>
   </article>;
 }

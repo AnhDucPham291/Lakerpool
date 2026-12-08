@@ -1,14 +1,14 @@
 "use client";
 
 import { FormEvent, useCallback, useState } from "react";
-import { ArrowUpRight, MapPin, Navigation, RefreshCw } from "lucide-react";
-import { MAX_RIDERS, tripFare } from "@/lib/fare";
+import { ArrowUpRight, MapPin, Minus, Navigation, Plus, RefreshCw } from "lucide-react";
+import { BASE_FARE, cents, MAX_OFFER_RATIO, MAX_RIDERS, MIN_OFFER_RATIO, offerRange, RATE_PER_MILE, splitFare, tripFare } from "@/lib/fare";
 import AppHeader from "./AppHeader";
 import PlaceInput from "./PlaceInput";
 import { AuthForm } from "./ProfileForms";
 import type { LatLng } from "./TripMap";
 import { DriverCard, LazyTripMap, StatusPill, TripChat, TripFare, TripRouteMap, TripSummary } from "./TripParts";
-import { apiFetch, errorText, localInputValue, money, usePolling, useProfile, type Profile, type RiderTrip } from "./shared";
+import { apiFetch, compareOffer, errorText, localInputValue, money, usePolling, useProfile, type Profile, type RiderTrip } from "./shared";
 import "./clients.css";
 
 export default function RiderApp() {
@@ -19,7 +19,7 @@ export default function RiderApp() {
       <section className="app-intro">
         <div className="eyebrow dark">RIDER APP</div>
         <h1 className="app-title">Need a ride? <em>Ask a driver.</em></h1>
-        <p>Enter where you are and where you are going. Drivers see your route, the price, and your student profile before they accept. Once a driver accepts, you can message each other directly.</p>
+        <p>Enter where you are and where you are going. Drivers see your route, the price you offer, and your student profile before they accept. Once a driver accepts, you can message each other directly.</p>
       </section>
       {loadError && <p className="app-error" role="alert">{loadError}</p>}
       {!ready ? <p className="app-loading">Loading…</p>
@@ -71,12 +71,14 @@ function RequestForm({ onCreated }: { onCreated: (message: string) => void }) {
   const [riders, setRiders] = useState(1);
   const [notes, setNotes] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [offerText, setOfferText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   // The price shown must match the addresses currently typed in.
   const current = quote && quote.origin === origin.trim() && quote.destination === destination.trim() ? quote : null;
-  const fare = current ? tripFare(current.distanceMiles, riders) : null;
+  const suggested = current ? tripFare(current.distanceMiles, riders) : null;
+  const offer = suggested ? parseOffer(offerText, suggested.total, riders) : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -89,13 +91,17 @@ function RequestForm({ onCreated }: { onCreated: (message: string) => void }) {
         });
         const [route] = data.routes;
         setQuote({ origin: origin.trim(), destination: destination.trim(), distanceMiles: route.distanceMiles, durationMinutes: route.durationMinutes, path: route.coordinates });
+        // The offer starts at the suggested fare; the rider can change it before sending.
+        setOfferText(tripFare(route.distanceMiles, riders).total.toFixed(2));
         return;
       }
-      // Step 2: send the request. The server recalculates the price itself.
+      if (!offer) return;
+      // Step 2: send the request with the rider's offer. The server recalculates the suggested fare
+      // and checks that the offer is within the allowed range.
       const data = await apiFetch<{ message: string }>("/api/trips", {
-        body: { origin: current.origin, destination: current.destination, departureAt: new Date(departure).toISOString(), riders, notes: notes.trim() || undefined }
+        body: { origin: current.origin, destination: current.destination, departureAt: new Date(departure).toISOString(), riders, offer: offer.total, notes: notes.trim() || undefined }
       });
-      setOrigin(""); setDestination(""); setNotes(""); setQuote(null);
+      setOrigin(""); setDestination(""); setNotes(""); setQuote(null); setOfferText("");
       onCreated(data.message);
     } catch (cause) { setError(errorText(cause, "Something went wrong. Please try again.")); }
     finally { setBusy(false); }
@@ -103,7 +109,7 @@ function RequestForm({ onCreated }: { onCreated: (message: string) => void }) {
 
   return <div className="request-layout">
     <form className="app-card app-form" onSubmit={submit}>
-      <div className="app-form-title"><Navigation size={18} aria-hidden="true" /><div><b>Request a ride</b><small>Check the route and price, then send it to drivers.</small></div></div>
+      <div className="app-form-title"><Navigation size={18} aria-hidden="true" /><div><b>Request a ride</b><small>Check the route, name your price, then send it to drivers.</small></div></div>
       <PlaceInput label="Pickup" icon={<MapPin size={13} aria-hidden="true" />} value={origin} onChange={setOrigin} placeholder="e.g. Kirkhof Center, Allendale" />
       <PlaceInput label="Drop-off" icon={<Navigation size={13} aria-hidden="true" />} value={destination} onChange={setDestination} placeholder="Where are you going?" />
       <div className="app-form-grid">
@@ -115,19 +121,72 @@ function RequestForm({ onCreated }: { onCreated: (message: string) => void }) {
         </label>
       </div>
       <label className="app-field">Note for the driver <span className="app-hint">(optional)</span><textarea rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Luggage, exact pickup spot, accessibility needs…" /></label>
-      {current && fare && <div className="quote" aria-live="polite">
-        <div><small>DISTANCE</small><b>{current.distanceMiles} mi</b><span>about {current.durationMinutes} min</span></div>
-        <div><small>{riders > 1 ? "YOUR SHARE" : "ESTIMATED FARE"}</small><b>{money(fare.perRider)}</b><span>{riders > 1 ? `${money(fare.total)} total ÷ ${riders} people` : "paid to the driver"}</span></div>
-      </div>}
-      <button className="app-button primary" disabled={busy}>
-        {busy ? (current ? "Sending…" : "Checking route…") : current ? "Send request to drivers" : "See route & price"}<ArrowUpRight size={16} aria-hidden="true" />
+      {current && suggested && <>
+        <div className="quote" aria-live="polite">
+          <div><small>DISTANCE</small><b>{current.distanceMiles} mi</b><span>about {current.durationMinutes} min</span></div>
+          <div><small>SUGGESTED FARE</small><b>{money(suggested.total)}</b><span>{riders > 1 ? `${money(suggested.perRider)} each for ${riders} people` : "for the whole trip"}</span></div>
+        </div>
+        <OfferField text={offerText} onChange={setOfferText} suggested={suggested} riders={riders} />
+      </>}
+      <button className="app-button primary" disabled={busy || (current !== null && offer === null)}>
+        {busy ? (current ? "Sending…" : "Checking route…") : current ? `Send ${offer ? `${money(offer.total)} ` : ""}offer to drivers` : "See route & price"}<ArrowUpRight size={16} aria-hidden="true" />
       </button>
       {error && <p className="app-error" role="alert">{error}</p>}
-      <small className="app-hint">Fare estimate: $4.50 base + $1.45 per mile. No payment is collected in this demo.</small>
+      <small className="app-hint">Suggested fare: {money(BASE_FARE)} base + {money(RATE_PER_MILE)} per mile. You can offer from {Math.round(MIN_OFFER_RATIO * 100)}% to {Math.round(MAX_OFFER_RATIO * 100)}% of it. No payment is collected in this demo.</small>
     </form>
     <div className="trip-map">
       {current ? <LazyTripMap path={current.path} origin={current.origin} destination={current.destination} />
         : <div className="trip-map-empty"><MapPin size={22} aria-hidden="true" /><b>Your route appears here</b><span>Enter a pickup and drop-off, then choose “See route &amp; price”.</span></div>}
+    </div>
+  </div>;
+}
+
+const OFFER_STEP = 0.5;
+
+/** The typed offer, split among the riders, or null if it is not an allowed amount for this trip. */
+function parseOffer(text: string, suggestedTotal: number, riders: number) {
+  const value = text.trim() === "" ? NaN : cents(Number(text));
+  const range = offerRange(suggestedTotal);
+  return Number.isFinite(value) && value >= range.min && value <= range.max ? splitFare(value, riders) : null;
+}
+
+/** The price the rider is willing to pay for the whole trip. It starts at the suggested fare. */
+function OfferField({ text, onChange, suggested, riders }: {
+  text: string;
+  onChange: (text: string) => void;
+  suggested: { total: number; perRider: number };
+  riders: number;
+}) {
+  const range = offerRange(suggested.total);
+  const offer = parseOffer(text, suggested.total, riders);
+  const comparison = offer ? compareOffer(offer.total, suggested.total) : null;
+
+  function step(direction: 1 | -1) {
+    const typed = text.trim() === "" ? NaN : Number(text);
+    const start = Number.isFinite(typed) ? typed : suggested.total;
+    onChange(cents(Math.min(range.max, Math.max(range.min, start + direction * OFFER_STEP))).toFixed(2));
+  }
+
+  return <div className="offer-field">
+    <label htmlFor="offer-amount" className="offer-label">
+      <b>Your offer</b>
+      <span>What you are willing to pay for the whole trip. Drivers see it next to the suggested fare.</span>
+    </label>
+    <div className="offer-stepper">
+      <button type="button" onClick={() => step(-1)} disabled={offer !== null && offer.total <= range.min} aria-label={`Lower your offer by ${money(OFFER_STEP)}`}><Minus size={16} aria-hidden="true" /></button>
+      <div className="offer-amount">
+        <span aria-hidden="true">$</span>
+        <input id="offer-amount" type="number" inputMode="decimal" step="0.01" min={range.min} max={range.max} value={text}
+          onChange={(e) => onChange(e.target.value)} aria-invalid={offer === null} aria-describedby="offer-help" />
+      </div>
+      <button type="button" onClick={() => step(1)} disabled={offer !== null && offer.total >= range.max} aria-label={`Raise your offer by ${money(OFFER_STEP)}`}><Plus size={16} aria-hidden="true" /></button>
+    </div>
+    <div id="offer-help" className={`offer-help${offer ? "" : " invalid"}`} aria-live="polite">
+      {!offer || !comparison ? `Enter an amount from ${money(range.min)} to ${money(range.max)}.` : <>
+        <span className={`offer-compare ${comparison.tone}`}>{comparison.text}</span>
+        {riders > 1 && <span>{money(offer.perRider)} each for {riders} people</span>}
+        {comparison.tone !== "even" && <button type="button" className="link-button" onClick={() => onChange(suggested.total.toFixed(2))}>Use the suggested fare</button>}
+      </>}
     </div>
   </div>;
 }

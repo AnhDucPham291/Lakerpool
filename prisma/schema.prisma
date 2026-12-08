@@ -85,8 +85,11 @@ model TripRequest {
   departureAt     DateTime
   // People in the rider's group who split the fare.
   riders          Int        @default(1)
+  // The price the rider offered for the whole trip: what the driver receives on accepting.
   totalFare       Float
   farePerRider    Float
+  // The distance-based estimate shown next to the offer. Null for requests made before riders could offer a price.
+  suggestedFare   Float?
   notes           String?
   status          TripStatus @default(OPEN)
   acceptedAt      DateTime?

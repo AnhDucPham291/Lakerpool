@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BadgeCheck, CarFront, Clock3, Mail, MessageCircle, Phone, Route as RouteIcon, Send, ShieldAlert, Users } from "lucide-react";
 import type { LatLng } from "./TripMap";
-import { apiFetch, errorText, initials, money, usePolling, when, type DriverContact, type Profile, type RiderInfo, type Trip, type TripStatus } from "./shared";
+import { apiFetch, compareOffer, errorText, initials, money, usePolling, when, type DriverContact, type Profile, type RiderInfo, type Trip, type TripStatus } from "./shared";
 
 /** Leaflet needs the browser, so the map is never server-rendered. */
 export const LazyTripMap = dynamic(() => import("./TripMap"), {
@@ -39,16 +39,28 @@ export function TripSummary({ trip }: { trip: Trip }) {
   </>;
 }
 
-/** The fare: the driver sees the total first, the rider sees their share first. */
+/**
+ * The price: the driver sees the total first, the rider sees their share first.
+ * While the request is open it is the rider's offer, shown against the suggested fare.
+ */
 export function TripFare({ trip, perspective }: { trip: Trip; perspective: "rider" | "driver" }) {
-  if (perspective === "driver") return <div className="trip-fare">
-    <b>{money(trip.totalFare)}</b>
-    <small>trip fare{trip.riders > 1 ? ` · ${money(trip.farePerRider)} × ${trip.riders} riders` : ""}</small>
-  </div>;
+  const label = fareLabel(trip, perspective);
+  const comparison = trip.status === "OPEN" && trip.suggestedFare !== null ? compareOffer(trip.totalFare, trip.suggestedFare) : null;
+  const group = trip.riders > 1;
   return <div className="trip-fare">
-    <b>{money(trip.farePerRider)}</b>
-    <small>{trip.riders > 1 ? `per person · ${money(trip.totalFare)} total` : "estimated fare"}</small>
+    <b>{money(perspective === "driver" ? trip.totalFare : trip.farePerRider)}</b>
+    <small>{perspective === "driver"
+      ? `${label}${group ? ` · ${money(trip.farePerRider)} × ${trip.riders} riders` : ""}`
+      : group ? `per person · ${money(trip.totalFare)} total · ${label}` : label}</small>
+    {comparison && <span className={`offer-compare ${comparison.tone}`}>{comparison.text}</span>}
   </div>;
+}
+
+function fareLabel(trip: Trip, perspective: "rider" | "driver") {
+  if (trip.suggestedFare === null) return perspective === "driver" ? "trip fare" : "estimated fare";
+  // A driver only sees open requests and trips they accepted, so anything not open was agreed.
+  if (perspective === "driver") return trip.status === "OPEN" ? "rider’s offer" : "agreed price";
+  return trip.status === "ACCEPTED" || trip.status === "COMPLETED" ? "agreed price" : "your offer";
 }
 
 /** Student details a driver reviews before accepting; contact details appear once accepted. */
