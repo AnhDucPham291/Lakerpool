@@ -22,6 +22,11 @@ How it works:
 - Both apps refresh automatically: trip lists every 8–10 seconds, chat every 4 seconds.
 - Accounts use a GVSU email and a password. Passwords are stored only as scrypt hashes (`src/lib/auth.ts`). Signing in sets an HttpOnly session cookie that lasts 30 days, and one account works on the home page, in the rider app, and in the driver app. If someone signs up with an email that already has an account, the form switches to sign-in.
 
+## Branding
+- The nav, footer, and app headers show the GVSU athletic "GV" logo (`public/brand/gvsu-gv.png`, placed by `src/components/BrandLockup.tsx`) next to the LAKERPOOL wordmark.
+- The GV logo is a GVSU trademark. GVSU's identity rules say its logos may be used only after University Marketing approves (see gvsu.edu/logos). The footer states that LakerPool is a student project, not an official GVSU service. To remove the logo, delete the `<img>` in `BrandLockup.tsx`.
+- The browser-tab icon is LakerPool's own sailboat (`src/app/icon.svg`), which is not a GVSU mark.
+
 ## Deploy to Vercel (no local server needed)
 1. Push this repository to GitHub.
 2. At [vercel.com](https://vercel.com), sign in with GitHub, choose **Add New → Project**, and import this repository. Keep the default settings.

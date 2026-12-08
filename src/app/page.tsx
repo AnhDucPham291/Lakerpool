@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TripPlanner from "@/components/TripPlanner";
 import SiteQrCode from "@/components/SiteQrCode";
+import BrandLockup from "@/components/BrandLockup";
 import RideMarketplace from "@/components/RideMarketplace";
 import { ArrowUpRight, ShieldCheck, Route, Wallet, Users, MapPin, Clock3, Sparkles } from "lucide-react";
 
@@ -13,7 +14,7 @@ const features = [
 export default function Home() {
   return <main className="site-shell">
     <nav className="nav">
-      <a className="brand" href="#"><span className="brand-mark">LP</span><span>LAKER<span className="brand-light">POOL</span></span></a>
+      <a className="brand" href="#"><BrandLockup /></a>
       <div className="nav-links"><a href="#how">HOW IT WORKS</a><a href="#rides">PLAN A ROUTE</a><Link href="/rider">RIDER APP</Link><Link href="/driver">DRIVER APP</Link></div>
       <div className="nav-actions"><SiteQrCode /><a className="nav-cta" href="#rides">Explore rides <ArrowUpRight size={16}/></a></div>
     </nav>
@@ -48,6 +49,6 @@ export default function Home() {
     </section>
     <section className="how-section" id="how"><div className="eyebrow">THREE SIMPLE STEPS</div><h2>Your next trip starts <em>here.</em></h2><div className="steps"><div><b>01</b><h3>Search</h3><p>Enter where you're going and when you want to leave.</p></div><div><b>02</b><h3>Compare</h3><p>Review routes, pickup points, driver details, and estimated prices.</p></div><div><b>03</b><h3>Connect</h3><p>Request a seat, wait for the driver to accept, and follow your trip.</p></div></div></section>
     <section className="rides-section" id="rides"><div className="rides-intro"><div className="eyebrow dark">OPEN MAP DATA · OPENROUTESERVICE</div><h2>Plan your route.<br/><em>Find your people.</em></h2><p>Enter your pickup and destination to see driving distance, estimated travel time, and route alternatives. This is the mapping foundation for LakerPool ride matching.</p></div><TripPlanner /><RideMarketplace /></section>
-    <footer><a className="brand" href="#"><span className="brand-mark">LP</span><span>LAKER<span className="brand-light">POOL</span></span></a><span>Shared journeys. Stronger community.</span><span>© 2026 LakerPool</span></footer>
+    <footer><a className="brand" href="#"><BrandLockup /></a><span>Shared journeys. Stronger community.</span><span>© 2026 LakerPool · A student project, not an official Grand Valley State University service</span></footer>
   </main>;
 }

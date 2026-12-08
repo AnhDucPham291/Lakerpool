@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { UserRound } from "lucide-react";
+import BrandLockup from "@/components/BrandLockup";
 import type { Profile } from "./shared";
 
 export default function AppHeader({ app, profile, onSignOut }: {
@@ -10,7 +11,7 @@ export default function AppHeader({ app, profile, onSignOut }: {
   onSignOut: () => void;
 }) {
   return <header className="app-header">
-    <Link className="brand" href="/"><span className="brand-mark">LP</span><span>LAKER<span className="brand-light">POOL</span></span></Link>
+    <Link className="brand" href="/"><BrandLockup /></Link>
     <span className="app-badge">{app === "rider" ? "RIDER" : "DRIVER"}</span>
     <nav className="app-switch" aria-label="Switch app">
       <Link href="/rider" className={app === "rider" ? "active" : ""} aria-current={app === "rider" ? "page" : undefined}>Rider app</Link>
